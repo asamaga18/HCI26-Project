@@ -16,9 +16,9 @@
     --subwarning-text: #BF9000;
 
     /* style guide font sizes (only these three sizes are used) */
-    --header-size: 24px;     /* SF Pro Regular 24 */
-    --subheader-size: 22px;  /* SF Pro Medium 22 */
-    --body-size: 18px;       /* SF Pro Regular 18 */
+    --header-size: 28px;     /* SF Pro Regular 24 */
+    --subheader-size: 26px;  /* SF Pro Medium 22 */
+    --body-size: 24px;       /* SF Pro Regular 18 */
 
     /* shared extras */
     --amber-text: #744F00;   /* a darker Subwarning: #BF9000 is only about 2.7:1 on the gray, too faint to read */

@@ -2,7 +2,7 @@
 .inventory-screen {
   --inventory-ink: var(--background-text);
   --inventory-muted: var(--background-subtext);
-  --inventory-line: #aaa;
+  --inventory-line: var(--line);
 
   display: flex;
   flex-direction: column;
@@ -11,273 +11,72 @@
   background: var(--background);
 }
 
-.inventory-screen main {
-  flex: 1;
-  overflow: hidden;
-  padding: 0 24px;
+.shop-main {
+  padding: 8px 24px 16px;
 }
 
-/* Header */
-
-.inventory-header {
-  padding: 20px 0 12px;
-  border-bottom: 2px solid var(--accent);
+.shop-group {
+  margin-top: 16px;
 }
 
-.inventory-header .eyebrow {
-  margin: 0 0 3px;
-  color: var(--inventory-muted);
-  font-size: 14px;
-  font-weight: normal;
-  letter-spacing: normal;
-}
-
-.inventory-header h1 {
-  margin: 0;
-  color: var(--background-text);
-  font-size: var(--header-size);
-  font-weight: 400;
-  line-height: 1.15;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  background-color: #ffffff;
-  border: 1px solid #cccccc;
-  border-radius: 30px;
-  padding: 0px 0px 0px 20px;
-  margin-top: 10px;
-}
-
-.search-bar input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: var(--body-size);
-  color: #333333;
-  padding: 10px 10px 10px 0px;
-}
-
-.search-bar input::placeholder {
-  color: #777777;
-  padding: 10px 10px 10px 0px;
-}
-
-.search-bar .add-button {
-  width: 42px;
-  height: 42px;
-  border-radius: 30px;
-  background-color: var(--accent);
-  color: #FFFFFF;
-  border: 1px solid var(--accent);
-  font-size: 18px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.inventory-main {
-  padding: 0 16px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.inventory-filter {
-  width: 100%;
-  padding: 8px;
-  border-radius: 4px;
-  border: 1px solid #cccccc;
-  background-color: #ffffff;
-  font-size: 14px;
-}
-
-/* Filters */
-
-.inventory-controls {
-  padding: 0px 0 12px;
-}
-
-.inventory-filters {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  width: 100%;
-}
-
-.inventory-filters::-webkit-scrollbar {
-  display: none;
-}
-
-.inventory-filter {
-  flex-shrink: 0;
-  min-height: 32px;
-  padding: 5px 10px;
-  border: 1px solid #999;
-  border-radius: 15px;
-  color: var(--inventory-muted);
-  background: transparent;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 400;
-  white-space: nowrap;
-  cursor: pointer;
-  width: 25%;
-}
-
-.inventory-filter.active {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: transparent;
-  font-weight: bold;
-}
-
-.inventory-filter:focus-visible {
-  outline: 3px solid #6d9d8e;
-  outline-offset: -3px;
-}
-
-/* Inventory section & headings */
-.inventory-section {
-  margin-bottom: 30px;
-}
-
-/* Clickable headers */
-.inventory-section-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid #e5e7eb;
-  cursor: pointer;
-  user-select: none;
-}
-
-/* Collapsed state */
-.inventory-section.collapsed .inventory-list {
-  display: none;
-}
-
-.inventory-section-heading h2 {
-  margin: 0;
-  color: var(--accent);
-  font-size: var(--subheader-size);
-  font-weight: 600;
-}
-
-.inventory-section-heading span {
-  color: var(--inventory-muted);
-  font-size: var(--subheader-size);
-}
-
-/* Inventory list rows */
-.inventory-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+.shop-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.recipe-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start; /* Aligns both columns to the top */
-  min-height: 80px;
-  padding: 12px 0;
-  border: 0;
-  border-bottom: 1px solid #ccc;
-  background: transparent;
-}
-
-/* Item details text styling */
-.recipe-details {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  flex: 1;
-  padding-right: 12px;
-}
-
-.recipe-details h3 {
-  margin: 0;
-  font-size: var(--body-size);
-  font-weight: 600;
-  color: var(--background-text);
-}
-
-.recipe-details p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--inventory-muted);
-}
-
-/* Status alerts / expiring notes */
-.recipe-expiring {
-  color: #d97706 !important; /* warm warning yellow/orange */
-  font-weight: 500;
-}
-
-.recipe-missing {
-  color: #dc2626 !important; /* danger red for no stock */
-  font-weight: 500;
-}
-
-.recipe-actions {
+.shop-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  align-self: start; /* Locks the right controls to the top */
-  font-size: var(--body-size);
 }
 
-.add-ingredients {
-  padding: 6px 12px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
+.shop-item label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.item-qty {
+  margin-left: 12px;
+}
+
+.shop-item input:checked + label .item-name {
+  color: var(--background-subtext);
+  text-decoration: line-through;
+}
+
+.empty-text {
+  margin: 24px 0;
+  color: var(--background-subtext);
+}
+
+.link-button {
+  margin-top: 16px;
+  padding: 12px 0;
+  border: 0;
   color: var(--accent);
-  background: transparent;
+  background: none;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.add-ingredients:hover:not(:disabled) {
-  background-color: var(--accent);
-  color: #ffffff;
-}
-
-.add-ingredients:disabled {
-  border-color: #d1d5db;
-  color: #9ca3af;
-  background-color: #f9fafb;
-  cursor: default;
   font-size: var(--body-size);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-.inventory-empty {
-  padding: 24px 0;
-  color: var(--inventory-muted);
-  font-size: 14px;
-  text-align: center;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+.shop-footer {
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--background);
 }
 
-/* Phone-sized app preview */
+.shop-footer button,
+.form-buttons button {
+  flex: 1;
+  width: auto;
+}
 
-/* ---------- Add Item form ---------- */
 .form-main {
   padding: 16px 24px;
 }
@@ -298,7 +97,6 @@
   margin-top: 8px;
 }
 
-/* ---------- Move to Inventory screen ---------- */
 .bought-item {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
@@ -320,22 +118,437 @@
   margin-bottom: 0;
 }
 
-html,
-body {
-  margin: 0;
-  min-height: 100%;
+/* ---------- Search bar ---------- */
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 0 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--background);
 }
 
-body {
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 10px 12px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--background-text);
+  font-family: inherit;
+  font-size: var(--body-size);
+}
+
+.search-bar input::placeholder {
+  color: var(--background-subtext);
+}
+
+.search-bar .add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 55px;
+  border: 2px solid var(--accent);
+  border-radius: 30px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-family: inherit;
+  font-size: var(--body-size);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------- Inventory filters ---------- */
+
+.inventory-controls {
+  padding: 0 0 12px;
+}
+
+.inventory-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  width: 100%;
+}
+
+.inventory-filter-divider {
+  width: 1px;
+  height: 28px;
+  margin-top: 20px;
+  flex-shrink: 0;
+  background: var(--line);
+}
+
+.inventory-storage {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  background: #dedede;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  width: 100%;
 }
 
-.inventory-screen main {
-  flex: 1;
-  min-height: 0;
+.inventory-filters::-webkit-scrollbar,
+.inventory-storage::-webkit-scrollbar {
+  display: none;
+}
+
+.inventory-filter {
+  flex-shrink: 0;
+  width: 28%;
+  min-height: 40px;
+  margin-top: 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--background-subtext);
+  background: transparent;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.inventory-filter.active {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.storage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 190px;
+  border-radius: var(--radius);
+}
+
+/* ---------- Inventory list ---------- */
+
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inventory-empty {
+  margin: 24px 0;
+  color: var(--background-subtext);
+  font-size: var(--body-size);
+}
+
+.inventory-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-height: 110px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--background);
+  cursor: pointer;
+}
+
+.inventory-card:hover {
+  border-color: var(--accent);
+}
+
+.inventory-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inventory-card-title {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--body-size);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.inventory-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.inventory-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--background-subtext);
+  background: transparent;
+  font-size: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.inventory-badge.status-expiring {
+  border-color: var(--amber-text);
+  color: var(--amber-text);
+}
+
+.inventory-badge.status-expired,
+.inventory-badge.status-no-stock {
+  border-color: var(--warning-text);
+  color: var(--warning-text);
+}
+
+.inventory-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.inventory-qty-text {
+  margin-right: 4px;
+  color: var(--background-text);
+  font-size: var(--body-size);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--line-strong);
+  border-radius: 60px;
+  background: #ffffff;
+  color: var(--background-text);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qty-btn:hover {
+  border-color: var(--accent);
+}
+
+.qty-btn-plus {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.qty-btn-minus {
+  background: #ffffff;
+  color: var(--background-text);
+}
+
+/* ---------- Edit item modal ---------- */
+
+.edit-modal {
+  width: min(560px, calc(100vw - 32px));
+  max-width: 560px;
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--background-text);
   overflow-y: auto;
-  padding: 0 24px;
+}
+
+.edit-modal::backdrop {
+  background: rgba(20, 24, 32, 0.48);
+}
+
+.edit-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 20px;
+}
+
+.edit-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.edit-modal-header h2 {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--subheader-size);
+  font-weight: 500;
+}
+
+/* Keep the modal free of a top-right X button. */
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin-bottom: 12px;
+  color: var(--background-text);
+  font-size: var(--body-size);
+  font-weight: 500;
+}
+
+.edit-field input,
+.edit-field select {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 2px solid var(--background-subtext);
+  border-radius: var(--radius);
+  color: var(--background-text);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: var(--body-size);
+}
+
+.edit-field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.edit-field-row .edit-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.edit-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.edit-modal-right-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-modal-actions button {
+  width: auto;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: var(--body-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.edit-modal-actions .btn-danger {
+  margin-right: auto;
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn-secondary {
+  border-color: var(--accent);
+  background: #ffffff;
+  color: var(--accent);
+}
+
+.btn-danger {
+  border-color: var(--warning-text);
+  background: transparent;
+  color: var(--warning-text);
+}
+
+#delete-item-btn[hidden] {
+  display: none;
+}
+
+.edit-modal button:focus,
+.edit-modal button:focus-visible,
+.edit-modal select:focus,
+.edit-modal select:focus-visible,
+.edit-modal input:focus,
+.edit-modal input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Duplicate item warning ---------- */
+
+.duplicate-item-warning {
+  margin: 4px 0 12px;
+  color: var(--amber-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.duplicate-item-warning[hidden] {
+  display: none;
+}
+
+.inventory-screen {
+  padding-bottom: 20px;
+}
+
+@media (max-width: 500px) {
+  .edit-modal-form {
+    padding: 16px;
+  }
+
+  .edit-field-row {
+    gap: 8px;
+  }
+
+  .inventory-card {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .inventory-card-actions {
+    gap: 6px;
+  }
+
+  .qty-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .inventory-qty-text {
+    font-size: 16px;
+  }
+
+  .search-bar .add-button {
+    width: 100px;
+  }
 }

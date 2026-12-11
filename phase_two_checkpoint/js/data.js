@@ -76,12 +76,26 @@ function underDevelopment() {
 
 // ---------- The data ----------
 const inventory = loadData("kk_inventory", [
-  { id: 1, name: "Greek yogurt", storage: "Fridge", qty: "0 tubs", status: "no-stock" },
-  { id: 2, name: "Spinach", storage: "Fridge", qty: "1 bag", status: "expiring", note: "Expires tomorrow" },
-  { id: 3, name: "Milk", storage: "Fridge", qty: "1 gallon", status: "ok" },
-  { id: 4, name: "Eggs", storage: "Fridge", qty: "0.5 dozen", status: "ok" },
+  { id: 1, name: "Greek yogurt", storage: "Fridge", qty: "0 items", status: "no-stock", expiresAt: "2026-12-12" },
+  { id: 2, name: "Baby spinach", storage: "Fridge", qty: "1 bag", status: "expiring", expiresAt: "2026-12-12" },
+  { id: 3, name: "Whole milk", storage: "Fridge", qty: "1 gallon", status: "ok", expiresAt: "2026-12-18" },
+  { id: 4, name: "Eggs", storage: "Fridge", qty: "1 item", status: "ok", expiresAt: "2026-12-28" },
+  { id: 5, name: "Cheese", storage: "Fridge", qty: "8 oz", status: "expiring", expiresAt: "2026-12-13" },
+  { id: 6, name: "Salsa", storage: "Fridge", qty: "1 bottle", status: "expired", expiresAt: "2026-12-07" },
+  { id: 7, name: "Butter", storage: "Fridge", qty: "1 box", status: "ok", expiresAt: "2027-01-20" },
+  { id: 8, name: "Chicken tenders", storage: "Freezer", qty: "1 bag", status: "ok", expiresAt: "2027-03-10" },
+  { id: 9, name: "Popsicles", storage: "Freezer", qty: "1 box", status: "ok", expiresAt: "2027-04-15" },
+  { id: 10, name: "Peas", storage: "Freezer", qty: "2 bags", status: "ok", expiresAt: "2027-02-28" },
+  { id: 11, name: "Pork dumplings", storage: "Freezer", qty: "0 bags", status: "no-stock", expiresAt: "2027-01-30" },
+  { id: 12, name: "Frozen berries", storage: "Freezer", qty: "1 bag", status: "expiring", expiresAt: "2026-12-13" },
+  { id: 13, name: "Jasmine rice", storage: "Pantry", qty: "2 lb", status: "ok", expiresAt: "2027-08-01" },
+  { id: 14, name: "Pasta", storage: "Pantry", qty: "2 boxes", status: "ok", expiresAt: "2027-06-15" },
+  { id: 15, name: "Olive oil", storage: "Pantry", qty: "1 bottle", status: "ok", expiresAt: "2027-05-10" },
+  { id: 16, name: "Black beans", storage: "Pantry", qty: "3 cans", status: "ok", expiresAt: "2027-09-20" },
+  { id: 17, name: "Granola", storage: "Pantry", qty: "1 box", status: "no-stock", expiresAt: "2027-04-01" },
+  { id: 18, name: "Peanut butter", storage: "Pantry", qty: "16 oz", status: "ok", expiresAt: "2027-03-25" },
+  { id: 19, name: "Tomatoes", storage: "Pantry", qty: "1 can", status: "expired", expiresAt: "2026-12-01" },
 ]);
-
 
 const defaultRecipes = [
   {
@@ -177,7 +191,7 @@ const shoppingList = loadData("kk_shoppingList", [
   {
     group: "For Veggie Omelet",
     items: [
-      { id: 1, name: "Eggs", note: "you have 2 of 4", qty: "2 needed", checked: false },
+      { id: 1, name: "Eggs", note: "You have 1 item; need 2 more", qty: "2 items", checked: false },
       { id: 2, name: "Baby spinach", qty: "1 bag", checked: false },
     ],
   },
@@ -185,16 +199,17 @@ const shoppingList = loadData("kk_shoppingList", [
     group: "For Chicken Fried Rice",
     items: [
       { id: 3, name: "Soy sauce", qty: "1 bottle", checked: false },
-      { id: 4, name: "Frozen peas", qty: "1 lb", checked: false },
+      { id: 4, name: "Peas", qty: "1 lb", checked: false },
     ],
   },
   {
     group: "Added by me",
     items: [
-      { id: 5, name: "Olive oil", note: "extra virgin", qty: "1 bottle", checked: false },
+      { id: 5, name: "Olive oil", note: "Extra virgin", qty: "1 bottle", checked: false },
     ],
   },
 ]);
+
 
 
 // ---------- Helper functions for the shopping list ----------
