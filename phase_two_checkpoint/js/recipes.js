@@ -1,98 +1,12 @@
 const FAVORITES_KEY = "kitchenKompanionFavorites";
 const DINERS_KEY = "kitchenKompanionDiners";
-const RECIPES_KEY = "kk_recipes";
 const DINER_PROFILES_KEY = "kk_dinerProfiles";
-
-const defaultRecipes = [
-    {
-        id: "spinach-omelet",
-        name: "Spinach Omelet",
-        minutes: 15,
-        skill: "Beginner",
-        serves: 2,
-        vegan: false,
-        allergens: ["eggs"],
-        expiring: true,
-        missing: [{ id: "eggs", name: "Eggs", quantity: "2 needed" }],
-        ingredients: ["2 eggs", "1 cup spinach", "1 tbsp olive oil", "Salt and pepper"],
-        instructions: ["Whisk the eggs with a pinch of salt and pepper.", "Wilt the spinach in olive oil over medium heat.", "Pour in the eggs and cook until set, folding the omelet before serving."]
-    },
-    {
-        id: "pasta-primavera",
-        name: "Pasta Primavera",
-        minutes: 30,
-        skill: "Beginner",
-        serves: 4,
-        vegan: true,
-        allergens: ["wheat"],
-        expiring: true,
-        missing: [],
-        ingredients: ["12 oz pasta", "1 cup spinach", "1 bell pepper", "1 tbsp olive oil"],
-        instructions: ["Cook the pasta according to its package directions.", "Saute the bell pepper in olive oil until tender.", "Add spinach and cooked pasta, toss together, and serve."]
-    },
-    {
-        id: "veggie-stir-fry",
-        name: "Veggie Stir Fry",
-        minutes: 25,
-        skill: "Beginner",
-        serves: 3,
-        vegan: true,
-        allergens: ["soy"],
-        expiring: false,
-        missing: [],
-        ingredients: ["2 cups mixed vegetables", "2 tbsp soy sauce", "1 cup rice"],
-        instructions: ["Cook the rice according to its package directions.", "Stir-fry the vegetables over high heat until tender-crisp.", "Add soy sauce, toss to coat, and serve over rice."]
-    },
-    {
-        id: "lentil-soup",
-        name: "Lentil Soup",
-        minutes: 40,
-        skill: "Beginner",
-        serves: 4,
-        vegan: true,
-        allergens: [],
-        expiring: false,
-        missing: [{ id: "coconut-milk", name: "Coconut milk", quantity: "1 can" }],
-        ingredients: ["1 cup lentils", "1 onion", "4 cups vegetable broth", "1 can coconut milk"],
-        instructions: ["Rinse the lentils and chop the onion.", "Simmer lentils, onion, and broth until the lentils are tender.", "Stir in coconut milk, warm through, and season to taste."]
-    },
-    {
-        id: "peanut-noodles",
-        name: "Peanut Noodles",
-        minutes: 20,
-        skill: "Beginner",
-        serves: 2,
-        vegan: true,
-        allergens: ["peanuts", "wheat"],
-        expiring: false,
-        missing: [],
-        ingredients: ["8 oz noodles", "2 tbsp peanut butter", "1 tbsp soy sauce", "1 lime"],
-        instructions: ["Cook the noodles according to their package directions.", "Whisk peanut butter, soy sauce, lime juice, and a splash of hot water.", "Toss the noodles with the sauce and serve."]
-    },
-    {
-        id: "chicken-fried-rice",
-        name: "Chicken Fried Rice",
-        minutes: 35,
-        skill: "Beginner",
-        serves: 4,
-        vegan: false,
-        allergens: ["soy", "eggs"],
-        expiring: false,
-        missing: [
-            { id: "soy-sauce", name: "Soy sauce", quantity: "1 bottle" },
-            { id: "frozen-peas", name: "Frozen peas", quantity: "1 lb" }
-        ],
-        ingredients: ["2 cups cooked rice", "1 chicken breast", "2 eggs", "1 cup frozen peas", "2 tbsp soy sauce"],
-        instructions: ["Cook the chicken in a skillet until fully cooked, then dice it.", "Scramble the eggs, then add rice, chicken, and peas.", "Stir-fry until hot, add soy sauce, and serve."]
-    }
-];
 
 const defaultDiners = [
     { id: "bob", name: "Bob", vegan: true, allergies: ["peanuts"] },
     { id: "alex", name: "Alex", vegan: false, allergies: [] }
 ];
 
-let recipeCatalog = loadData(RECIPES_KEY, defaultRecipes);
 let diners = loadData(DINER_PROFILES_KEY, defaultDiners);
 let selectedDiners = loadData(DINERS_KEY, ["bob"]);
 let favoriteIds = loadData(FAVORITES_KEY, []);
@@ -285,9 +199,6 @@ function openRecipeForm(recipe = null) {
     document.querySelector("#recipe-expiring").checked = recipe ? recipe.expiring : false;
     document.querySelector("#recipe-allergens").value = recipe ? recipe.allergens.join(", ") : "";
     document.querySelector("#recipe-ingredients").value = recipe ? recipe.ingredients.join("\n") : "";
-    document.querySelector("#recipe-missing").value = recipe
-        ? recipe.missing.map((item) => `${item.name}${item.quantity ? ` | ${item.quantity}` : ""}`).join("\n")
-        : "";
     document.querySelector("#recipe-instructions").value = recipe ? recipe.instructions.join("\n") : "";
     document.querySelector("#recipe-form-error").textContent = "";
     detailsDialog.close();
@@ -384,7 +295,7 @@ recipeList.addEventListener("click", (event) => {
     const recipe = recipeCatalog.find((item) => item.id === button.dataset.addRecipe);
     if (!recipe) return;
     recipe.missing.forEach((item) => {
-        addToShoppingList(`For ${recipe.name}`, { name: item.name, qty: item.quantity });
+        addToShoppingList(`For ${recipe.name}`, { name: item.name, qty: item.quantity }, recipe.id);
     });
     renderRecipes();
 });
@@ -393,10 +304,7 @@ document.querySelector("#add-recipe").addEventListener("click", () => openRecipe
 
 document.querySelector("#recipe-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const missing = splitLines(document.querySelector("#recipe-missing").value).map((line) => {
-        const [name, quantity = ""] = line.split("|").map((part) => part.trim());
-        return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, quantity };
-    }).filter((item) => item.name);
+    const previousRecipe = recipeToEdit ? recipeCatalog.find((item) => item.id === recipeToEdit) : null;
     const recipe = {
         id: recipeToEdit || `recipe-${Date.now()}`,
         name: document.querySelector("#recipe-name").value.trim(),
@@ -406,10 +314,12 @@ document.querySelector("#recipe-form").addEventListener("submit", (event) => {
         vegan: document.querySelector("#recipe-vegan").checked,
         expiring: document.querySelector("#recipe-expiring").checked,
         allergens: document.querySelector("#recipe-allergens").value.split(",").map((item) => item.trim().toLowerCase()).filter(Boolean),
-        missing,
         ingredients: splitLines(document.querySelector("#recipe-ingredients").value),
         instructions: splitLines(document.querySelector("#recipe-instructions").value)
     };
+    if (previousRecipe) {
+        recipe.previousNames = [...new Set([...(previousRecipe.previousNames || []), previousRecipe.name])];
+    }
 
     if (!recipe.name || !recipe.ingredients.length || !recipe.instructions.length) {
         document.querySelector("#recipe-form-error").textContent = "Add a name, at least one ingredient, and at least one instruction.";
@@ -421,6 +331,7 @@ document.querySelector("#recipe-form").addEventListener("submit", (event) => {
     } else {
         recipeCatalog = [recipe, ...recipeCatalog];
     }
+    syncRecipeShoppingList(recipe, previousRecipe ? previousRecipe.name : "");
     saveRecipes();
     recipeDialog.close();
     renderRecipes();

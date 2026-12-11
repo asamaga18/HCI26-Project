@@ -104,7 +104,7 @@
 
     function openKeyboard(field) {
         if (!app) return;
-        const host = field.closest(".app-dialog") || document.body;
+        const host = field.closest(".app-dialog") || app;
         if (!keyboard || keyboard.parentElement !== host) {
             removeKeyboard();
             keyboard = document.createElement("section");

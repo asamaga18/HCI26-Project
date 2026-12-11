@@ -355,6 +355,10 @@ select:focus-visible {
     display: none;
 }
 
+.app.keyboard-open {
+    height: min(960px, 100dvh);
+}
+
 .app.keyboard-open main {
     padding-bottom: 280px;
 }
@@ -372,16 +376,22 @@ select:focus-visible {
     z-index: 20;
 }
 
-.app-dialog > .onscreen-keyboard,
-body > .onscreen-keyboard {
-    position: fixed;
+.app > .onscreen-keyboard {
+    position: absolute;
+    right: 0;
     bottom: 0;
+    left: 0;
+}
+
+.app-dialog > .onscreen-keyboard {
+    position: fixed;
+    bottom: max(0px, calc(100vh - 960px));
     left: 50%;
     width: min(640px, 100vw);
     transform: translateX(-50%);
 }
 
-.app.keyboard-open ~ .onscreen-keyboard,
+.app.keyboard-open > .onscreen-keyboard,
 .app-dialog > .onscreen-keyboard {
     display: grid;
     gap: 7px;
@@ -457,7 +467,7 @@ body > .onscreen-keyboard {
 .app-dialog:has(.onscreen-keyboard) {
     position: fixed;
     inset: 12px 0 auto;
-    max-height: calc(100vh - var(--keyboard-height, 240px) - 24px);
+    max-height: calc(min(960px, 100dvh) - var(--keyboard-height, 240px) - 24px);
     margin: 0 auto;
     overflow-y: auto;
 }

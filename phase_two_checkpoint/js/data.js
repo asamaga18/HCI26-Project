@@ -12,6 +12,7 @@ try {
   if (localStorage.getItem("kk_version") !== DATA_VERSION) {
     localStorage.removeItem("kk_inventory");
     localStorage.removeItem("kk_shoppingList");
+    localStorage.removeItem("kk_mealPlan");
     localStorage.removeItem("kk_message");
     localStorage.setItem("kk_version", DATA_VERSION);
   }
@@ -82,52 +83,93 @@ const inventory = loadData("kk_inventory", [
 ]);
 
 
-const recipes = [
+const defaultRecipes = [
   {
-    id: 1,
+    id: "spinach-omelet",
     name: "Spinach Omelet",
-    time: "15 min",
-    difficulty: "Beginner",
+    minutes: 15,
+    skill: "Beginner",
     serves: 2,
-    usesExpiring: "Uses spinach, expires in 2 days",
-    status: "ready",
-    favorite: true,
-    ingredients: ["2 eggs", "1 bag spinach", "1 tbsp olive oil"],
+    vegan: false,
+    allergens: ["eggs"],
+    expiring: true,
+    ingredients: ["2 eggs", "1 cup spinach", "1 tbsp olive oil", "Salt and pepper"],
+    instructions: ["Whisk the eggs with a pinch of salt and pepper.", "Wilt the spinach in olive oil over medium heat.", "Pour in the eggs and cook until set, folding the omelet before serving."]
   },
   {
-    id: 2,
+    id: "pasta-primavera",
     name: "Pasta Primavera",
-    time: "30 min",
-    difficulty: "Beginner",
+    minutes: 30,
+    skill: "Beginner",
     serves: 4,
-    usesExpiring: "Uses spinach, expires in 2 days",
-    status: "ready",
-    favorite: false,
-    ingredients: ["1 box pasta", "1 bag spinach", "1 bell pepper", "1 tbsp olive oil"],
+    vegan: true,
+    allergens: ["wheat"],
+    expiring: true,
+    ingredients: ["12 oz pasta", "1 cup spinach", "1 bell pepper", "1 tbsp olive oil"],
+    instructions: ["Cook the pasta according to its package directions.", "Saute the bell pepper in olive oil until tender.", "Add spinach and cooked pasta, toss together, and serve."]
   },
   {
-    id: 3,
+    id: "veggie-stir-fry",
     name: "Veggie Stir Fry",
-    time: "25 min",
-    difficulty: "Beginner",
+    minutes: 25,
+    skill: "Beginner",
     serves: 3,
-    usesExpiring: null,
-    status: "ready",
-    favorite: false,
-    ingredients: ["2 cups mixed veggies", "2 tbsp soy sauce", "1 cup rice"],
+    vegan: true,
+    allergens: ["soy"],
+    expiring: false,
+    ingredients: ["2 cups mixed vegetables", "2 tbsp soy sauce", "1 cup rice"],
+    instructions: ["Cook the rice according to its package directions.", "Stir-fry the vegetables over high heat until tender-crisp.", "Add soy sauce, toss to coat, and serve over rice."]
   },
+  {
+    id: "lentil-soup",
+    name: "Lentil Soup",
+    minutes: 40,
+    skill: "Beginner",
+    serves: 4,
+    vegan: true,
+    allergens: [],
+    expiring: false,
+    ingredients: ["1 cup lentils", "1 onion", "4 cups vegetable broth", "1 can coconut milk"],
+    instructions: ["Rinse the lentils and chop the onion.", "Simmer lentils, onion, and broth until the lentils are tender.", "Stir in coconut milk, warm through, and season to taste."]
+  },
+  {
+    id: "peanut-noodles",
+    name: "Peanut Noodles",
+    minutes: 20,
+    skill: "Beginner",
+    serves: 2,
+    vegan: true,
+    allergens: ["peanuts", "wheat"],
+    expiring: false,
+    ingredients: ["8 oz noodles", "2 tbsp peanut butter", "1 tbsp soy sauce", "1 lime"],
+    instructions: ["Cook the noodles according to their package directions.", "Whisk peanut butter, soy sauce, lime juice, and a splash of hot water.", "Toss the noodles with the sauce and serve."]
+  },
+  {
+    id: "chicken-fried-rice",
+    name: "Chicken Fried Rice",
+    minutes: 35,
+    skill: "Beginner",
+    serves: 4,
+    vegan: false,
+    allergens: ["soy", "eggs"],
+    expiring: false,
+    ingredients: ["2 cups cooked rice", "1 chicken breast", "2 eggs", "1 cup frozen peas", "2 tbsp soy sauce"],
+    instructions: ["Cook the chicken in a skillet until fully cooked, then dice it.", "Scramble the eggs, then add rice, chicken, and peas.", "Stir-fry until hot, add soy sauce, and serve."]
+  }
 ];
 
+const RECIPES_KEY = "kk_recipes";
+let recipeCatalog = loadData(RECIPES_KEY, defaultRecipes);
 
-const mealPlan = [
-  { day: "MON", date: 5, meal: "Vegetable Stir Fry", time: "25 min", difficulty: "Beginner", status: "ready" },
+let mealPlan = loadData("kk_mealPlan", [
+  { day: "MON", date: 5, meal: "Veggie Stir Fry", recipeId: "veggie-stir-fry", time: "25 min", difficulty: "Beginner", status: "ready" },
   { day: "TUE", date: 6, meal: "Tacos", time: "30 min", difficulty: "Beginner", status: "buy", buyCount: 3 },
-  { day: "WED", date: 7, meal: "Pasta Primavera", note: "Uses spinach, expires in 2 days", status: "ready" },
+  { day: "WED", date: 7, meal: "Pasta Primavera", recipeId: "pasta-primavera", note: "Uses spinach, expires in 2 days", status: "ready" },
   { day: "THU", date: 8, meal: null, status: "empty" },
-  { day: "FRI", date: 9, meal: "Lentil Soup", time: "40 min", difficulty: "Beginner", status: "buy", buyCount: 2 },
+  { day: "FRI", date: 9, meal: "Lentil Soup", recipeId: "lentil-soup", time: "40 min", difficulty: "Beginner", status: "buy", buyCount: 2 },
   { day: "SAT", date: 10, meal: "Veggie Chili", time: "45 min", difficulty: "Intermediate", status: "buy", buyCount: 1 },
   { day: "SUN", date: 11, meal: null, status: "empty" },
-];
+]);
 
 
 // The shopping list is split into groups 
@@ -156,12 +198,109 @@ const shoppingList = loadData("kk_shoppingList", [
 
 
 // ---------- Helper functions for the shopping list ----------
+function normalizeIngredientName(name) {
+  const ignoredWords = new Set(["chopped", "cooked", "diced", "fresh", "frozen", "large", "mixed", "raw", "small"]);
+  const irregularPlurals = { veggies: "vegetable", vegetables: "vegetable", tomatoes: "tomato", potatoes: "potato" };
+
+  return String(name)
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word && !ignoredWords.has(word))
+    .map((word) => irregularPlurals[word] || (word.length > 3 && word.endsWith("s") && !word.endsWith("ss") && !word.endsWith("us") && !word.endsWith("is") ? word.slice(0, -1) : word))
+    .join(" ");
+}
+
+function parseRecipeIngredient(ingredient) {
+  const amountMatch = String(ingredient).trim().match(/^(\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)\s+(.+)$/);
+  let amount = "";
+  let name = String(ingredient).trim();
+
+  if (amountMatch) {
+    amount = amountMatch[1];
+    name = amountMatch[2];
+  }
+
+  const unitMatch = name.match(/^(cups?|tbsp|tablespoons?|tsp|teaspoons?|oz|ounces?|lbs?|pounds?|grams?|kg|ml|liters?|cans?|bags?|boxes?|bottles?|cloves?|slices?|pieces?)\s+(.+)$/i);
+  if (unitMatch) {
+    amount = `${amount} ${unitMatch[1]}`.trim();
+    name = unitMatch[2];
+  }
+
+  return {
+    name: name.replace(/^(?:of\s+)+/i, "").trim(),
+    quantity: amount ? `${amount} needed` : "Needed"
+  };
+}
+
+function getMissingRecipeIngredients(recipe) {
+  const missing = [];
+  const seen = new Set();
+
+  (recipe.ingredients || []).forEach((ingredient) => {
+    const parsed = parseRecipeIngredient(ingredient);
+    const normalizedName = normalizeIngredientName(parsed.name);
+    if (!normalizedName || seen.has(normalizedName)) return;
+    seen.add(normalizedName);
+
+    const inStock = inventory.some((item) =>
+      normalizeIngredientName(item.name) === normalizedName && item.status !== "no-stock"
+    );
+    if (!inStock) {
+      const displayName = parsed.name
+        .replace(/\b(chopped|cooked|diced|fresh|frozen|large|mixed|raw|small)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+      missing.push({
+        id: normalizedName.replace(/\s+/g, "-"),
+        name: displayName,
+        quantity: parsed.quantity
+      });
+    }
+  });
+
+  return missing;
+}
+
+function refreshRecipeAvailability() {
+  recipeCatalog.forEach((recipe) => {
+    recipe.missing = getMissingRecipeIngredients(recipe);
+  });
+}
+
+function syncRecipeShoppingList(recipe, previousName) {
+  const newGroupName = `For ${recipe.name}`;
+  const previousGroupNames = new Set(
+    [previousName, ...(recipe.previousNames || [])]
+      .filter(Boolean)
+      .map((name) => `For ${name}`)
+  );
+  let groupsUpdated = false;
+  shoppingList.forEach((group) => {
+    if (group.recipeId === recipe.id || previousGroupNames.has(group.group) || group.group === newGroupName) {
+      group.recipeId = recipe.id;
+      group.group = newGroupName;
+      groupsUpdated = true;
+    }
+  });
+  if (groupsUpdated) {
+    saveData("kk_shoppingList", shoppingList);
+  }
+
+  recipe.missing = getMissingRecipeIngredients(recipe);
+  recipe.missing.forEach((item) => {
+    addToShoppingList(newGroupName, { name: item.name, qty: item.quantity }, recipe.id);
+  });
+}
+
 // Looks for an item anywhere on the list by name. Gives back the item, or null.
 function findShoppingItem(name) {
-  var wanted = name.trim().toLowerCase();
+  var wanted = normalizeIngredientName(name);
   for (var g = 0; g < shoppingList.length; g++) {
     for (var i = 0; i < shoppingList[g].items.length; i++) {
-      if (shoppingList[g].items[i].name.toLowerCase() === wanted) {
+      if (normalizeIngredientName(shoppingList[g].items[i].name) === wanted) {
         return shoppingList[g].items[i];
       }
     }
@@ -184,7 +323,7 @@ function getNextShoppingId() {
 
 // Adds an item to a group (the group is created if it doesn't exist yet).
 // Returns false and does nothing if the item is already on the list.
-function addToShoppingList(groupName, item) {
+function addToShoppingList(groupName, item, recipeId) {
   if (findShoppingItem(item.name) !== null) {
     return false;
   }
@@ -196,8 +335,10 @@ function addToShoppingList(groupName, item) {
     }
   }
   if (group === null) {
-    group = { group: groupName, items: [] };
+    group = { group: groupName, items: [], ...(recipeId ? { recipeId } : {}) };
     shoppingList.push(group);
+  } else if (recipeId) {
+    group.recipeId = recipeId;
   }
 
   item.id = getNextShoppingId();
@@ -237,3 +378,5 @@ function addToInventory(newItem) {
   inventory.push(newItem);
   saveData("kk_inventory", inventory);
 }
+
+refreshRecipeAvailability();

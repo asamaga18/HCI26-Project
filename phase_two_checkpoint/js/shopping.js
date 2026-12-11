@@ -20,6 +20,60 @@ function hideMessage() {
   messageBox.hidden = true;
 }
 
+function getGroupTitle(group) {
+  if (group.recipeId) {
+    var recipe = recipeCatalog.find(function (item) { return item.id === group.recipeId; });
+    if (recipe) {
+      return "For " + recipe.name;
+    }
+  }
+  return group.group;
+}
+
+function reconcileRecipeShoppingGroups() {
+  let shoppingListChanged = false;
+
+  shoppingList.slice().forEach((group) => {
+    let recipe = group.recipeId
+      ? recipeCatalog.find((item) => item.id === group.recipeId)
+      : null;
+
+    if (!recipe) {
+      const oldName = group.group.replace(/^For\s+/i, "").trim().toLowerCase();
+      recipe = recipeCatalog.find((item) =>
+        item.name.toLowerCase() === oldName ||
+        (item.previousNames || []).some((name) => name.toLowerCase() === oldName)
+      );
+      if (!recipe) {
+        const defaultRecipe = defaultRecipes.find((item) => item.name.toLowerCase() === oldName);
+        if (defaultRecipe) {
+          recipe = recipeCatalog.find((item) => item.id === defaultRecipe.id);
+        }
+      }
+    }
+
+    if (!recipe) return;
+
+    const currentGroupName = `For ${recipe.name}`;
+    const groupNeedsNameMigration = group.group !== currentGroupName;
+    if (group.recipeId !== recipe.id || group.group !== currentGroupName) {
+      group.recipeId = recipe.id;
+      group.group = currentGroupName;
+      shoppingListChanged = true;
+    }
+
+    if (groupNeedsNameMigration) {
+      recipe.missing.forEach((item) => {
+        addToShoppingList(currentGroupName, { name: item.name, qty: item.quantity }, recipe.id);
+      });
+    }
+  });
+
+  if (shoppingListChanged) {
+    saveData("kk_shoppingList", shoppingList);
+  }
+}
+
 // ---------- Counting ----------
 function countItems(onlyChecked) {
   var count = 0;
@@ -81,7 +135,7 @@ function showList() {
     }
 
     html += '<section class="shop-group">';
-    html += '<div class="section-heading"><h2>' + escapeText(group.group) + '</h2><span id="count' + g + '"></span></div>';
+    html += '<div class="section-heading"><h2>' + escapeText(getGroupTitle(group)) + '</h2><span id="count' + g + '"></span></div>';
     html += '<ul class="shop-list">';
 
     for (var i = 0; i < group.items.length; i++) {
@@ -159,6 +213,7 @@ function goToBought() {
 }
 
 // ---------- Start ----------
+reconcileRecipeShoppingGroups();
 showList();
 
 // show a message left by the previous page 
@@ -166,3 +221,17 @@ var savedMessage = takeMessage();
 if (savedMessage !== "") {
   showMessage(savedMessage, "");
 }
+
+window.addEventListener("storage", function (event) {
+  if (event.key === "kk_shoppingList") {
+    var updatedShoppingList = loadData("kk_shoppingList", []);
+    shoppingList.splice(0, shoppingList.length, ...updatedShoppingList);
+  } else if (event.key === RECIPES_KEY) {
+    recipeCatalog = loadData(RECIPES_KEY, defaultRecipes);
+    refreshRecipeAvailability();
+    reconcileRecipeShoppingGroups();
+  } else {
+    return;
+  }
+  showList();
+});

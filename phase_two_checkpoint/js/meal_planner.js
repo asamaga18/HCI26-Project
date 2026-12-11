@@ -1,4 +1,28 @@
 
+function saveMealPlan() {
+  saveData("kk_mealPlan", mealPlan);
+}
+
+function getPlannedRecipe(day) {
+  var recipe = day.recipeId
+    ? recipeCatalog.find(function (item) { return item.id === day.recipeId; })
+    : null;
+
+  if (!recipe && day.meal) {
+    recipe = recipeCatalog.find(function (item) {
+      return item.name.toLowerCase() === day.meal.toLowerCase();
+    });
+  }
+
+  if (recipe && (day.recipeId !== recipe.id || day.meal !== recipe.name)) {
+    day.recipeId = recipe.id;
+    day.meal = recipe.name;
+    saveMealPlan();
+  }
+
+  return recipe;
+}
+
 function renderMealPlan() {
   var list = document.getElementById("mealList");
 
@@ -6,6 +30,8 @@ function renderMealPlan() {
 
   for (var i = 0; i < mealPlan.length; i++) {
     var day = mealPlan[i];
+    var recipe = getPlannedRecipe(day);
+    var mealName = recipe ? recipe.name : day.meal;
     var row = document.createElement("div");
 
 
@@ -25,25 +51,25 @@ function renderMealPlan() {
 
       var detailsLine = "";
 
-      if (day.note) {
+      if (day.note && !recipe) {
         detailsLine = '<p class="expiring">' + day.note + "</p>";
 
       } else {
-        detailsLine = "<p>" + day.time + " - " + day.difficulty + "</p>";
+        detailsLine = "<p>" + (recipe ? recipe.minutes + " min - " + recipe.skill : day.time + " - " + day.difficulty) + "</p>";
       }
 
       var statusHtml = "";
 
-      if (day.status === "ready") {
+      if (recipe ? recipe.missing.length === 0 : day.status === "ready") {
         statusHtml = '<span class="status ready">Ready</span>';
 
       } else {
-        statusHtml = '<span class="status to-buy">Buy ' + day.buyCount + '</span>';
+        statusHtml = '<span class="status to-buy">Buy ' + (recipe ? recipe.missing.length : day.buyCount || 0) + '</span>';
       }
 
       row.innerHTML =
         '<div class="date"><p>' + day.day + '</p><p class="day-num">' + day.date + '</p></div>' +
-        '<div class="meal-details"><h3>' + day.meal + "</h3>" + detailsLine + "</div>" +
+        '<div class="meal-details"><h3>' + mealName + "</h3>" + detailsLine + "</div>" +
         statusHtml;
 
     }
@@ -63,6 +89,7 @@ function removeMeal(index) {
 
 
   mealPlan[index].meal = null;
+  delete mealPlan[index].recipeId;
   mealPlan[index].status = "empty";
 
   delete mealPlan[index].time;
@@ -70,47 +97,40 @@ function removeMeal(index) {
   delete mealPlan[index].note;
   delete mealPlan[index].buyCount;
 
-
+  saveMealPlan();
   renderMealPlan();
 }
 
 
 function addMeal(index) {
-  var names = [];
-
-  for (var r = 0; r < recipes.length; r++) {
-    names.push(recipes[r].name);
-  }
-
-
-  var typed = prompt("Type a recipe to add:\n" + names.join(", "));
+  var typed = prompt("Type a recipe to add:\n" + recipeCatalog.map(function (recipe) {
+    return recipe.name;
+  }).join(", "));
 
   if (!typed) {
     return;
   }
 
 
-  var match = null;
-
-  for (var i = 0; i < recipes.length; i++) {
-    if (recipes[i].name.toLowerCase() === typed.toLowerCase()) {
-      match = recipes[i];
-    }
-  }
+  var match = recipeCatalog.find(function (recipe) {
+    return recipe.name.toLowerCase() === typed.trim().toLowerCase();
+  });
 
 
-  if (match === null) {
+  if (!match) {
     alert("Couldn't find a recipe called \"" + typed + "\".");
     return;
   }
 
 
   mealPlan[index].meal = match.name;
-  mealPlan[index].time = match.time;
-  mealPlan[index].difficulty = match.difficulty;
-  mealPlan[index].status = "ready";
+  mealPlan[index].recipeId = match.id;
+  mealPlan[index].time = match.minutes + " min";
+  mealPlan[index].difficulty = match.skill;
+  mealPlan[index].status = match.missing.length ? "buy" : "ready";
+  mealPlan[index].buyCount = match.missing.length;
 
-
+  saveMealPlan();
   renderMealPlan();
 }
 
@@ -118,61 +138,30 @@ function addMeal(index) {
 
 function generateShoppingList() {
   var needed = [];
-
-
+  var added = [];
   for (var i = 0; i < mealPlan.length; i++) {
-    var mealName = mealPlan[i].meal;
+    var recipe = getPlannedRecipe(mealPlan[i]);
+    if (!recipe) continue;
 
-    if (mealName === null) {
-      continue;
-    }
+    getMissingRecipeIngredients(recipe).forEach(function (item) {
+      var alreadyIncluded = needed.some(function (neededItem) {
+        return normalizeIngredientName(neededItem.name) === normalizeIngredientName(item.name);
+      });
+      if (alreadyIncluded) return;
 
-
-    var recipe = null;
-
-    for (var j = 0; j < recipes.length; j++) {
-      if (recipes[j].name === mealName) {
-        recipe = recipes[j];
+      needed.push(item);
+      if (addToShoppingList("For " + recipe.name, { name: item.name, qty: item.quantity }, recipe.id)) {
+        added.push(item.name);
       }
-    }
-
-
-    if (recipe && recipe.ingredients) {
-      for (var k = 0; k < recipe.ingredients.length; k++) {
-        if (needed.indexOf(recipe.ingredients[k]) === -1) {
-          needed.push(recipe.ingredients[k]);
-        }
-      }
-    }
+    });
   }
 
-
-  var missing = [];
-
-  for (var m = 0; m < needed.length; m++) {
-    var ingredient = needed[m];
-    var haveIt = false;
-
-
-    for (var n = 0; n < inventory.length; n++) {
-      var inInventory = ingredient.toLowerCase().indexOf(inventory[n].name.toLowerCase()) !== -1;
-
-      if (inInventory && inventory[n].status !== "no-stock") {
-        haveIt = true;
-      }
-    }
-
-    if (!haveIt) {
-      missing.push(ingredient);
-    }
-  }
-
-
-  if (missing.length === 0) {
+  if (needed.length === 0) {
     alert("You already have everything you need this week!");
-
+  } else if (added.length === 0) {
+    alert("All missing ingredients are already on your shopping list.");
   } else {
-    alert("Shopping list for this week:\n\n" + missing.join("\n"));
+    alert("Added to your shopping list:\n\n" + added.join("\n"));
   }
 }
 
