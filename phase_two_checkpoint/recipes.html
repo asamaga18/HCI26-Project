@@ -18,25 +18,17 @@
             </header>
 
             <section class="recipe-controls" aria-label="Recipe filters">
-                <div class="recipe-tabs" role="group" aria-label="Ingredient availability">
-                    <button class="recipe-tab active" type="button" data-availability="ready" aria-pressed="true">
-                        Ready to Cook
-                    </button>
-                    <button class="recipe-tab" type="button" data-availability="shopping" aria-pressed="false">
-                        Requires Shopping
-                    </button>
+                <div class="recipe-toolbar">
+                    <label class="ready-toggle">
+                        <input id="ready-only" type="checkbox">
+                        <span>Show recipes I can cook now</span>
+                    </label>
+                    <button class="secondary-button manage-diners" id="manage-diners" type="button">Household</button>
                 </div>
 
-                <fieldset class="diner-picker">
+                <fieldset class="diner-picker" id="diner-picker">
                     <legend>Who's eating?</legend>
-                    <label class="diner-option">
-                        <input type="checkbox" name="diner" value="bob" checked>
-                        <span><strong>Bob</strong><small>Vegan · Peanut allergy</small></span>
-                    </label>
-                    <label class="diner-option">
-                        <input type="checkbox" name="diner" value="alex">
-                        <span><strong>Alex</strong><small>No dietary restrictions</small></span>
-                    </label>
+                    <div class="diner-options" id="diner-options"></div>
                     <p class="diner-hint">Recipes that don't fit everyone's needs are hidden.</p>
                 </fieldset>
 
@@ -58,9 +50,10 @@
 
             <section class="recipe-section" aria-labelledby="recipe-heading">
                 <div class="recipe-section-heading">
-                    <h2 id="recipe-heading">Ready to cook</h2>
+                    <h2 id="recipe-heading">All recipes</h2>
                     <span id="recipe-count" aria-live="polite"></span>
                 </div>
+                <button class="primary-button add-recipe" id="add-recipe" type="button">+ Add a recipe</button>
                 <p id="recipe-empty" class="recipe-empty" hidden>No recipes match these filters.</p>
                 <ul class="recipe-list" id="recipe-list" aria-live="polite"></ul>
             </section>
@@ -74,7 +67,105 @@
         </nav>
     </div>
 
+    <dialog class="app-dialog" id="recipe-dialog" aria-labelledby="recipe-dialog-title">
+        <form class="dialog-content" id="recipe-form">
+            <div class="dialog-heading">
+                <h2 id="recipe-dialog-title">Add a recipe</h2>
+                <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+            </div>
+            <input id="recipe-id" type="hidden">
+            <div class="field">
+                <label for="recipe-name">Recipe name</label>
+                <input id="recipe-name" required maxlength="80">
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="recipe-minutes">Time (minutes)</label>
+                    <input id="recipe-minutes" type="number" min="1" max="600" required>
+                </div>
+                <div class="field">
+                    <label for="recipe-serves">Servings</label>
+                    <input id="recipe-serves" type="number" min="1" max="100" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="recipe-skill">Skill level</label>
+                <select id="recipe-skill">
+                    <option>Beginner</option>
+                    <option>Intermediate</option>
+                    <option>Advanced</option>
+                </select>
+            </div>
+            <label class="dialog-check"><input id="recipe-vegan" type="checkbox"> Vegan</label>
+            <label class="dialog-check"><input id="recipe-expiring" type="checkbox"> Uses food that expires soon</label>
+            <div class="field">
+                <label for="recipe-allergens">Allergens (comma separated)</label>
+                <input id="recipe-allergens" placeholder="e.g. peanuts, wheat">
+            </div>
+            <div class="field">
+                <label for="recipe-ingredients">Ingredients (one per line)</label>
+                <textarea id="recipe-ingredients" rows="4" required placeholder="2 eggs&#10;1 cup spinach"></textarea>
+            </div>
+            <div class="field">
+                <label for="recipe-missing">Ingredients to shop for (one per line: name | amount)</label>
+                <textarea id="recipe-missing" rows="3" placeholder="Eggs | 2 needed"></textarea>
+            </div>
+            <div class="field">
+                <label for="recipe-instructions">Cooking instructions (one step per line)</label>
+                <textarea id="recipe-instructions" rows="5" required></textarea>
+            </div>
+            <p class="form-error" id="recipe-form-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button class="secondary-button" type="button" data-close-dialog>Cancel</button>
+                <button class="primary-button" type="submit">Save recipe</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="app-dialog" id="details-dialog" aria-labelledby="details-title">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <h2 id="details-title"></h2>
+                <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+            </div>
+            <div id="recipe-detail-content"></div>
+            <div class="dialog-actions">
+                <button class="secondary-button" id="edit-recipe" type="button">Edit recipe</button>
+                <button class="primary-button" type="button" data-close-dialog>Done</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="app-dialog" id="diners-dialog" aria-labelledby="diners-dialog-title">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <h2 id="diners-dialog-title">Manage household</h2>
+                <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+            </div>
+            <ul class="household-list" id="household-list"></ul>
+            <button class="primary-button" id="add-diner" type="button">+ Add a person</button>
+            <div class="diner-form" id="diner-form" hidden>
+                <h3 id="diner-form-title">Add a person</h3>
+                <label class="field">
+                    <span>Name</span>
+                    <input id="diner-name" maxlength="40">
+                </label>
+                <label class="dialog-check"><input id="diner-vegan" type="checkbox"> Vegan</label>
+                <label class="field">
+                    <span>Allergies (comma separated)</span>
+                    <input id="diner-allergies" placeholder="e.g. peanuts">
+                </label>
+                <p class="form-error" id="diner-form-error" role="alert"></p>
+                <div class="dialog-actions">
+                    <button class="secondary-button" id="cancel-diner" type="button">Cancel</button>
+                    <button class="primary-button" id="save-diner" type="button">Save person</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
     <script src="./js/data.js"></script>
     <script src="./js/recipes.js"></script>
+    <script src="./js/keyboard.js"></script>
 </body>
 </html>

@@ -2,52 +2,42 @@
     padding: 0;
 }
 
-/* ---------- Controls ---------- */
 .recipe-controls {
     margin: 0 24px;
     padding: 14px 0 12px;
     border-bottom: 1px solid var(--line);
 }
 
-/* Ready to Cook | Requires Shopping */
-.recipe-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+.recipe-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-bottom: 12px;
 }
 
-.recipe-tab {
+.ready-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     min-height: 48px;
-    padding: 8px 10px;
-    border: 2px solid var(--accent);
-    color: var(--accent);
-    background: #ffffff;
-    font-weight: 500;
     cursor: pointer;
 }
 
-.recipe-tab:first-child {
-    border-radius: var(--radius) 0 0 var(--radius);
+.ready-toggle input {
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    accent-color: var(--accent);
 }
 
-.recipe-tab:last-child {
-    border-radius: 0 var(--radius) var(--radius) 0;
+.manage-diners {
+    min-height: 44px;
+    padding: 6px 12px;
+    white-space: nowrap;
 }
 
-.recipe-tab + .recipe-tab {
-    border-left: 0;
-}
-
-.recipe-tab.active {
-    color: var(--accent-text);
-    background: var(--accent);
-}
-
-/* ---------- Who's eating ---------- */
 .diner-picker {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
     margin: 0 0 12px;
     padding: 0;
     border: 0;
@@ -57,6 +47,12 @@
     margin-bottom: 6px;
     padding: 0;
     font-weight: 500;
+}
+
+.diner-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
 }
 
 .diner-option {
@@ -72,7 +68,11 @@
 }
 
 .diner-option input {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
     margin: 2px 0 0;
+    accent-color: var(--accent);
 }
 
 .diner-option span {
@@ -81,18 +81,16 @@
     line-height: 1.3;
 }
 
-.diner-option small {
+.diner-option small,
+.diner-hint {
     color: var(--background-subtext);
-    font-size: var(--body-size);
+    font-size: 15px;
 }
 
 .diner-hint {
-    grid-column: 1 / -1;
-    margin: 0;
-    color: var(--background-subtext);
+    margin: 6px 0 0;
 }
 
-/* ---------- Filter chips ---------- */
 .recipe-filters {
     display: flex;
     flex-wrap: wrap;
@@ -100,8 +98,8 @@
 }
 
 .recipe-filter {
-    min-height: 44px;
-    padding: 6px 12px;
+    min-height: 40px;
+    padding: 5px 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
     color: var(--background-subtext);
@@ -117,9 +115,21 @@
     font-weight: 500;
 }
 
-/* ---------- Recipe list ---------- */
 .recipe-section {
-    margin: 12px 24px 0;
+    margin: 12px 24px 24px;
+}
+
+.recipe-section-heading {
+    margin-bottom: 8px;
+}
+
+.recipe-section-heading h2 {
+    font-size: var(--subheader-size);
+}
+
+.add-recipe {
+    min-height: 48px;
+    margin-bottom: 4px;
 }
 
 .recipe-list {
@@ -134,12 +144,31 @@
     align-items: center;
     gap: 12px;
     min-height: 88px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
 }
 
-.recipe-details h3 {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.recipe-details {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.recipe-open {
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    color: var(--accent);
+    background: none;
+    font-size: var(--body-size);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.recipe-details p {
+    font-size: 15px;
 }
 
 .recipe-details .recipe-missing {
@@ -152,17 +181,17 @@
     text-align: center;
 }
 
-/* ---------- Heart and "Add missing to list" ---------- */
 .recipe-actions {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
 }
 
 .favorite {
     display: grid;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     place-items: center;
     border: 0;
@@ -173,14 +202,19 @@
     cursor: pointer;
 }
 
+.favorite.active {
+    color: var(--warning-text);
+}
+
 .add-ingredients {
     width: 132px;
-    min-height: 56px;
+    min-height: 48px;
     padding: 6px 8px;
     border: 2px solid var(--accent);
     border-radius: var(--radius);
     color: var(--accent);
     background: #ffffff;
+    font-size: 15px;
     font-weight: 500;
     line-height: 1.2;
     text-align: center;
@@ -192,4 +226,219 @@
     color: var(--background-subtext);
     font-weight: 400;
     cursor: default;
+}
+
+.app-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-width: 560px;
+    max-height: 90vh;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--background-text);
+    background: var(--background);
+}
+
+.app-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.dialog-content {
+    padding: 20px;
+}
+
+.dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.dialog-heading h2 {
+    color: var(--accent);
+    font-size: var(--subheader-size);
+}
+
+.dialog-close {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    color: var(--background-subtext);
+    background: transparent;
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.app-dialog .field {
+    margin-bottom: 12px;
+}
+
+.app-dialog .field label,
+.app-dialog .field > span {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.app-dialog .field input,
+.app-dialog .field select,
+.app-dialog .field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--background-text);
+    background: #ffffff;
+    font: inherit;
+}
+
+.app-dialog .field textarea {
+    min-height: auto;
+    resize: vertical;
+}
+
+.app-dialog .field-row {
+    display: flex;
+    gap: 12px;
+}
+
+.app-dialog .field-row .field {
+    flex: 1;
+    min-width: 0;
+}
+
+.dialog-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 12px;
+}
+
+.dialog-check input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.dialog-actions .primary-button,
+.dialog-actions .secondary-button {
+    width: auto;
+    min-height: 48px;
+    padding: 8px 14px;
+}
+
+.form-error {
+    margin: 4px 0;
+    color: var(--warning-text);
+}
+
+.detail-summary {
+    margin: 0 0 16px;
+    color: var(--background-subtext);
+}
+
+#recipe-detail-content h3,
+.diner-form h3 {
+    margin: 14px 0 6px;
+    color: var(--accent);
+    font-size: var(--body-size);
+}
+
+.detail-list {
+    margin: 0 0 14px;
+    padding-left: 24px;
+}
+
+.detail-list li {
+    padding: 2px 0;
+}
+
+.household-list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.household-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.household-row p {
+    margin: 0;
+    color: var(--background-subtext);
+    font-size: 15px;
+}
+
+.household-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.text-button {
+    padding: 6px 4px;
+    border: 0;
+    color: var(--accent);
+    background: transparent;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.delete-button {
+    color: var(--warning-text);
+}
+
+.diner-form {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 500px) {
+    .recipe-controls {
+        margin-right: 16px;
+        margin-left: 16px;
+    }
+
+    .recipe-section {
+        margin-right: 16px;
+        margin-left: 16px;
+    }
+
+    .diner-options {
+        grid-template-columns: 1fr;
+    }
+
+    .recipe-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .recipe-actions {
+        justify-content: flex-start;
+    }
+
+    .app-dialog .field-row {
+        gap: 8px;
+    }
+
+    .dialog-content {
+        padding: 16px;
+    }
 }

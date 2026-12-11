@@ -349,3 +349,125 @@ select:focus-visible {
     margin: 12px 0 0;
     color: var(--background-subtext);
 }
+
+/* ---------- On-screen mobile keyboard ---------- */
+.app.keyboard-open .bottom-nav {
+    display: none;
+}
+
+.app.keyboard-open main {
+    padding-bottom: 280px;
+}
+
+.onscreen-keyboard {
+    display: none;
+    width: 100%;
+    padding: 8px 8px 12px;
+    border-top: 1px solid #aeb2b8;
+    background: #d3d7dd;
+    box-shadow: 0 -3px 12px rgb(0 0 0 / 12%);
+    color: #202124;
+    font-size: 15px;
+    user-select: none;
+    z-index: 20;
+}
+
+.app-dialog > .onscreen-keyboard,
+body > .onscreen-keyboard {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    width: min(640px, 100vw);
+    transform: translateX(-50%);
+}
+
+.app.keyboard-open ~ .onscreen-keyboard,
+.app-dialog > .onscreen-keyboard {
+    display: grid;
+    gap: 7px;
+}
+
+.keyboard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    padding: 0 4px;
+    color: #4b5057;
+    font-size: 13px;
+}
+
+.keyboard-top button {
+    min-height: 32px;
+    padding: 2px 12px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--accent);
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.keyboard-top .keyboard-key.done {
+    flex: none;
+    width: auto;
+    min-width: 64px;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.keyboard-key {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 4px;
+    place-items: center;
+    border: 0;
+    border-radius: 5px;
+    color: #202124;
+    background: #ffffff;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 24%);
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.keyboard-key.utility {
+    flex: 1.4;
+    background: #b7bdc6;
+}
+
+.keyboard-key.space {
+    flex: 5;
+    font-size: 14px;
+}
+
+.keyboard-key.done {
+    flex: 1.5;
+    color: #ffffff;
+    background: var(--accent);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.app-dialog:has(.onscreen-keyboard) {
+    position: fixed;
+    inset: 12px 0 auto;
+    max-height: calc(100vh - var(--keyboard-height, 240px) - 24px);
+    margin: 0 auto;
+    overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+    .app {
+        width: 100vw;
+    }
+
+    .keyboard-key {
+        min-height: 38px;
+    }
+}
