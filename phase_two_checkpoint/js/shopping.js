@@ -159,8 +159,15 @@ function showList() {
         html += '<span class="item-note">' + escapeText(item.note) + '</span>';
       }
       html += '</label>';
+      
       html += '<span class="' + qtyClass + '">' + escapeText(item.qty) + '</span>';
-      html += '</li>';
+
+      html += '<div class="item-actions">';
+      html += '<button type="button" class="edit-button" onclick="editItem(' + item.id + ')">Edit</button>';
+      html += '<button type="button" class="delete-button" onclick="deleteItem(' + item.id + ')">Delete</button>';
+      html += '</div>';
+
+html += '</li>';
     }
 
     html += '</ul>';
@@ -197,6 +204,52 @@ function boxChanged(event) {
   saveData("kk_shoppingList", shoppingList);   // remember it for next time
   hideMessage();
   updateSummary();
+}
+
+// ---------- Editing and deleting items ----------
+
+function findShoppingItemById(id) {
+  for (var g = 0; g < shoppingList.length; g++) {
+    for (var i = 0; i < shoppingList[g].items.length; i++) {
+      if (shoppingList[g].items[i].id === id) {
+        return shoppingList[g].items[i];
+      }
+    }
+  }
+  return null;
+}
+
+function editItem(id) {
+  window.location.href = "AddItem.html?edit=" + id;
+}
+
+function deleteItem(id) {
+  var item = findShoppingItemById(id);
+
+  if (!item) {
+    return;
+  }
+
+  if (!confirm("Delete " + item.name + " from your shopping list?")) {
+    return;
+  }
+
+  for (var g = shoppingList.length - 1; g >= 0; g--) {
+    for (var i = shoppingList[g].items.length - 1; i >= 0; i--) {
+      if (shoppingList[g].items[i].id === id) {
+        shoppingList[g].items.splice(i, 1);
+      }
+    }
+
+    // Remove groups that no longer contain any items
+    if (shoppingList[g].items.length === 0) {
+      shoppingList.splice(g, 1);
+    }
+  }
+
+  saveData("kk_shoppingList", shoppingList);
+  hideMessage();
+  showList();
 }
 
 // ---------- Buttons ----------

@@ -70,8 +70,7 @@
     padding: 16px 24px;
   }
   
-  .field-row,
-  .form-buttons {
+  .field-row {
     display: flex;
     gap: 16px;
   }
@@ -82,9 +81,18 @@
   }
   
   .form-buttons {
+    display: flex;
+    flex-shrink: 0;
     gap: 12px;
-    margin-top: 8px;
-  }
+    padding: 12px 24px;
+    border-top: 1px solid var(--line);
+    background: var(--background);
+}
+
+.form-buttons button {
+    flex: 1;
+    width: auto;
+}
   
   /* ---------- Move to Inventory screen ---------- */
   .bought-item {
@@ -107,3 +115,28 @@
   .bought-choices .field {
     margin-bottom: 0;
   }
+
+  /* Edit and delete controls */
+.item-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+.item-actions button {
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 20px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.edit-button {
+  color: var(--accent);
+}
+
+.delete-button {
+  color: var(--warning-text);
+}
+

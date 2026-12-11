@@ -14,8 +14,8 @@
 
     <header class="shop-header">
       <p class="eyebrow">KITCHEN KOMPANION</p>
-      <h1>Add Item</h1>
-      <p>Add something to your shopping list</p>
+      <h1 id="form-title">Add Item</h1>
+      <p id="form-description">Add something to your shopping list</p>
     </header>
 
     <main class="form-main">
@@ -54,12 +54,14 @@
         <input type="text" id="note-input" placeholder="e.g. unsalted">
       </div>
 
-      <div class="form-buttons">
-        <button class="secondary-button" onclick="goBack()">Cancel</button>
-        <button class="primary-button" onclick="saveItem()">Add to list</button>
-      </div>
+    
 
     </main>
+
+    <div class="form-buttons">
+      <button class="secondary-button" onclick="goBack()">Cancel</button>
+      <button class="primary-button" onclick="saveItem()">Add to list</button>
+    </div>
 
     <nav class="bottom-nav">
       <a href="index.html">Inventory</a>
